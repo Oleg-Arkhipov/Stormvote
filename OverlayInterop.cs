@@ -33,21 +33,34 @@ namespace Stormvote
         private const uint SWP_NOACTIVATE = 0x0010;
         private const uint SWP_FRAMECHANGED = 0x0020;
 
+        // These 2 imports are for 32-bit builds.
+
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongW", SetLastError = true)]
+        private static extern int GetWindowLongW(nint hWnd, int nIndex);
+
+        [DllImport("user32.dll", EntryPoint = "SetWindowLongW", SetLastError = true)]
+        private static extern int SetWindowLongW(nint hWnd, int nIndex, int dwNewLong);
+
+        // These 2 imports are for 64-bit builds.
+
         [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW", SetLastError = true)]
-        private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
+        private static extern nint GetWindowLongPtrW(nint hWnd, int nIndex);
 
         [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW", SetLastError = true)]
-        private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+        private static extern nint SetWindowLongPtrW(nint hWnd, int nIndex, nint dwNewLong);
+
+        // These 2 functions are selected based on if build is 32 or 64-bit.
+
+        private static nint GetWindowLongPtr(nint hWnd, int nIndex)
+            => nint.Size == 8 ? GetWindowLongPtrW(hWnd, nIndex) : GetWindowLongW(hWnd, nIndex);
+
+        private static nint SetWindowLongPtr(nint hWnd, int nIndex, nint dwNewLong)
+            => nint.Size == 8 ? SetWindowLongPtrW(hWnd, nIndex, dwNewLong) : SetWindowLongW(hWnd, nIndex, (int)dwNewLong);
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool SetWindowPos(
             IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
 
-        /// <summary>
-        /// Prepares the overlay window. Mouse input is not passed through at the
-        /// window level (WM_NCHITTEST decides per point), so the overlay's own
-        /// controls can still be clicked while the rest stays click-through.
-        /// </summary>
         internal static void MakeOverlayWindow(IntPtr hwnd)
         {
             if (hwnd == IntPtr.Zero)
@@ -56,14 +69,9 @@ namespace Stormvote
             }
 
             long exStyle = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
-            exStyle |= WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW;
+            exStyle |= WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW; // These styles are added to the window.
             SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(exStyle));
 
-            // Apply the new styles and keep the window topmost without activating it.
-            // The window does not need a special place in the z-order: it is a
-            // narrow strip, so sitting at the top of the topmost band leaves the
-            // taskbar visible (anchoring it below the taskbar broke whenever
-            // Explorer recreated Shell_TrayWnd and FindWindow returned zero).
             SetWindowPos(
                 hwnd,
                 HWND_TOPMOST,

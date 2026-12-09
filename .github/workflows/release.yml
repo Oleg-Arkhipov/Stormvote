@@ -33,7 +33,7 @@ jobs:
           dotnet-version: '11.0.x'
 
       - name: Publish
-        run: dotnet publish Stormvote.csproj -p:PublishProfile=FolderProfile
+        run: dotnet publish Stormvote.csproj -p:PublishProfile=Folder64
 
       - name: Package
         shell: pwsh

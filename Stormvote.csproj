@@ -22,19 +22,13 @@
 
 		<RootNamespace>Stormvote</RootNamespace>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
-		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+		<RuntimeIdentifiers>win-x64;win-x86</RuntimeIdentifiers>
 		<SelfContained>false</SelfContained>
 		<PublishSingleFile>false</PublishSingleFile>
 		<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
 		<IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
 		<SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-		<!--
-			WPF takes its DPI awareness from app.manifest. WinForms is referenced only
-			for the tray icon, so the WinForms high-DPI analyzer warning does not apply.
-			NETSDK1244 warns that IncludeAllContentForSelfExtract is a legacy mode;
-			it is required here, for the reason given above.
-		-->
-		<NoWarn>$(NoWarn);WFO0003;NETSDK1244</NoWarn>
+		<Platforms>AnyCPU;x86</Platforms>
 	</PropertyGroup>
 
 	<ItemGroup>
