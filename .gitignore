@@ -2,3 +2,4 @@ bin/
 obj/
 .vs/
 Properties/PublishProfiles/*.user
+*.user
